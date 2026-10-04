@@ -88,7 +88,7 @@ export default async function ProjectDetailPage({ params }) {
         image: projectImageUrl,
         genre: project.category,
         keywords: project.techStack.join(", "),
-        ...(project.role
+        ...(project.role && project.authorship !== "creator"
           ? { contributor: { "@id": `${siteUrl}/#person` } }
           : { creator: { "@id": `${siteUrl}/#person` } }),
         isPartOf: {
@@ -107,7 +107,7 @@ export default async function ProjectDetailPage({ params }) {
         url: projectUrl,
         name: `${project.title} Case Study`,
         description: project.description,
-        dateModified: siteData.lastUpdated,
+        dateModified: project.lastUpdated || siteData.lastUpdated,
         inLanguage: "en-IN",
         author: {
           "@id": `${siteUrl}/#person`,
@@ -299,7 +299,7 @@ export default async function ProjectDetailPage({ params }) {
               </Link>
             </div>
             <p className="project-detail-updated">
-              Last reviewed {siteData.lastUpdatedLabel}.
+              Last reviewed {project.lastUpdatedLabel || siteData.lastUpdatedLabel}.
             </p>
           </aside>
         </div>

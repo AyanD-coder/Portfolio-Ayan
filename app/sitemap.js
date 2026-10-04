@@ -34,7 +34,7 @@ export default async function sitemap() {
 
   const projectPages = getStaticProjects().map((project) => ({
     url: `${baseUrl}/projects/${project.slug}`,
-    lastModified,
+    lastModified: project.lastUpdated ? new Date(project.lastUpdated) : lastModified,
     changeFrequency: "monthly",
     priority: project.spotlight ? 0.8 : 0.7,
     images: project.image?.src

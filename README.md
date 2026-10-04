@@ -6,7 +6,7 @@ Portfolio of Ayan Dutta, a Kolkata-based Software Engineer at YoForex working ac
 
 Next.js portfolio website with:
 
-- Static generation for the main pages and eight project case studies
+- Static generation for the main pages and nine project case studies
 - Local mock API at `/api/projects`
 - Dark/light theme toggle
 - Canonical metadata, social previews, sitemap, robots rules, and JSON-LD

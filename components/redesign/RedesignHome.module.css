@@ -206,7 +206,7 @@
 .scrollCue { display: flex; align-items: center; justify-content: flex-end; gap: 1.5rem; color: var(--redesign-muted); font: 500 0.67rem/1.6 var(--redesign-mono); }
 .scrollCue span { color: var(--redesign-cyan); font-size: 1.25rem; }
 
-.projectIndex { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-bottom: 3.5rem; border-block: 1px solid var(--redesign-line); }
+.projectIndex { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; margin-bottom: 3.5rem; border-block: 1px solid var(--redesign-line); }
 .projectIndex > span { display: flex; align-items: center; gap: 0.8rem; padding-block: 1.1rem; color: var(--redesign-muted); font: 400 0.7rem/1.6 var(--redesign-mono); }
 .projectIndex b { color: var(--redesign-cyan); font-weight: 500; }
 .projectIndex > [data-active="true"] { color: var(--redesign-blue); }
@@ -355,7 +355,7 @@ a.contactRow:hover > strong { color: var(--redesign-blue); }
   .robotFrame { width: min(100%, 500px); justify-self: center; padding: 1.25rem; }
   .proofStrip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .scrollCue { grid-column: 1 / -1; justify-content: flex-start; }
-  .projectIndex { gap: 1rem; margin-bottom: 2.5rem; }
+  .projectIndex { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-bottom: 2.5rem; }
   .projectIndex > span { display: block; font-size: 0.62rem; }
   .projectIndex b { display: block; margin-bottom: 0.4rem; }
   .projectChapter { grid-template-columns: 1fr; gap: 2rem; }

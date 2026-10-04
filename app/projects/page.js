@@ -44,7 +44,7 @@ export default function ProjectsPage() {
             : undefined,
           keywords: project.techStack?.join(", "),
           sameAs: externalUrls.length ? externalUrls : undefined,
-          ...(project.role
+          ...(project.role && project.authorship !== "creator"
             ? { contributor: { "@id": `${siteUrl}/#person` } }
             : { creator: { "@id": `${siteUrl}/#person` } }),
         },
