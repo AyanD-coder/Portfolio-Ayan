@@ -3790,13 +3790,50 @@ html[data-theme="light"] .inner-page #about {
   background: var(--background);
 }
 
-.inner-page #experience-and-education {
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  background: var(--surface-muted);
-}
-
+.inner-page #experience-and-education,
+html[data-theme="light"] .inner-page #experience-and-education,
 :root.dark .inner-page #experience-and-education,
 html[data-theme="dark"] .inner-page #experience-and-education {
-  background: #221b1c;
+  --surface: #253836;
+  --surface-raised: #304844;
+  --surface-muted: #1d2d2b;
+  --text: #f7fffb;
+  --text-soft: #d3e7df;
+  --text-faint: #b4cec4;
+  --primary: #f3997e;
+  --primary-bright: #ffb399;
+  --secondary: #8bd8ca;
+  --border: rgba(229, 255, 245, 0.2);
+  --border-strong: rgba(229, 255, 245, 0.38);
+  border-top: 1px solid rgba(229, 255, 245, 0.2);
+  border-bottom: 1px solid rgba(229, 255, 245, 0.2);
+  background: #1d2d2b;
+  color: #f7fffb;
+}
+
+.inner-page #experience-and-education .section-header h2,
+.inner-page #experience-and-education .timeline-card h3 {
+  color: #f7fffb;
+}
+
+.inner-page #experience-and-education .section-header .eyebrow,
+.inner-page #experience-and-education .timeline-card > p:not(.timeline-meta) {
+  color: #8bd8ca;
+}
+
+.inner-page #experience-and-education .section-header > p:not(.eyebrow),
+.inner-page #experience-and-education .timeline-card .timeline-meta {
+  color: #d3e7df !important;
+}
+
+.inner-page #experience-and-education .timeline-card::before {
+  border-color: #1d2d2b;
+  background: #f3997e;
+  box-shadow: 0 0 0 1px #f3997e;
+}
+
+@media (hover: hover) {
+  .inner-page #experience-and-education .timeline-card:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
 }
