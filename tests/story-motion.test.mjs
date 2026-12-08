@@ -15,6 +15,7 @@ class Events {
 
 class Style {
   values = new Map();
+  writes = new Map();
   failProperty = null;
   failures = 0;
   setProperty(name, value) {
@@ -22,6 +23,7 @@ class Style {
       this.failures += 1;
       throw new Error("Simulated unsupported enhancement");
     }
+    this.writes.set(name, (this.writes.get(name) || 0) + 1);
     this.values.set(name, value);
   }
   removeProperty(name) { this.values.delete(name); }
@@ -317,5 +319,29 @@ test("basic storytelling works without advanced effects or optional ResizeObserv
   f.flush();
   assert.equal(f.chapters[0].dataset.active, "true");
   assert.ok(Number(f.scene.style.getPropertyValue("--scene-progress")) > 0);
+  cleanup();
+});
+
+test("scroll frames skip redundant CSS variable writes when progress values do not change", () => {
+  const f = fixture();
+  const cleanup = installStoryMotion(f.root, full, f.browser);
+  f.flush();
+  assert.equal(f.root.style.writes.get("--hero-progress"), 1);
+
+  f.observers[0].emit(f.scene, true);
+  f.browser.scrollY = 1200;
+  f.browser.emit("scroll");
+  f.flush();
+  assert.equal(f.root.style.getPropertyValue("--hero-progress"), "1.0000");
+  assert.equal(f.root.style.writes.get("--hero-progress"), 2);
+
+  // Scrolling further inside the projects scene should not rewrite unchanged --hero-progress
+  // or unchanged off-range chapter progress values.
+  const chapter2WritesBefore = f.chapters[2].style.writes.get("--chapter-progress");
+  f.browser.scrollY = 1350;
+  f.browser.emit("scroll");
+  f.flush();
+  assert.equal(f.root.style.writes.get("--hero-progress"), 2);
+  assert.equal(f.chapters[2].style.writes.get("--chapter-progress"), chapter2WritesBefore);
   cleanup();
 });

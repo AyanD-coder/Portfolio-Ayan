@@ -16,7 +16,8 @@ export function Navbar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [hasScrolled, setHasScrolled] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const hasScrolledRef = useRef(false);
+  const progressBarRef = useRef(null);
   const menuRef = useRef(null);
   const menuToggleRef = useRef(null);
 
@@ -67,16 +68,25 @@ export function Navbar() {
 
   useEffect(() => {
     let frameId;
+    let scrollableHeight = 0;
+
+    const measureScrollableHeight = () => {
+      scrollableHeight = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    };
 
     const updateScrollState = () => {
       frameId = undefined;
       const scrollTop = window.scrollY;
+      const nextScrolled = scrollTop > 12;
 
-      setHasScrolled(scrollTop > 12);
+      if (nextScrolled !== hasScrolledRef.current) {
+        hasScrolledRef.current = nextScrolled;
+        setHasScrolled(nextScrolled);
+      }
 
-      if (pathname === "/") {
-        const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
-        setScrollProgress(scrollableHeight > 0 ? Math.min(scrollTop / scrollableHeight, 1) : 0);
+      if (pathname === "/" && progressBarRef.current) {
+        const progress = scrollableHeight > 0 ? Math.min(scrollTop / scrollableHeight, 1) : 0;
+        progressBarRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
       }
     };
 
@@ -86,13 +96,27 @@ export function Navbar() {
       }
     };
 
+    const handleResize = () => {
+      measureScrollableHeight();
+      handleScroll();
+    };
+
+    measureScrollableHeight();
     updateScrollState();
+
+    const resizeObserver =
+      pathname === "/" && typeof ResizeObserver === "function"
+        ? new ResizeObserver(handleResize)
+        : null;
+    resizeObserver?.observe(document.documentElement);
+
     window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", handleScroll);
+    window.addEventListener("resize", handleResize, { passive: true });
 
     return () => {
+      resizeObserver?.disconnect();
       window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleScroll);
+      window.removeEventListener("resize", handleResize);
       if (frameId) window.cancelAnimationFrame(frameId);
     };
   }, [pathname]);
@@ -111,9 +135,10 @@ export function Navbar() {
     <header className={`navbar${hasScrolled ? " is-scrolled" : ""}`}>
       {pathname === "/" ? (
         <span
+          ref={progressBarRef}
           className="site-scroll-progress"
           aria-hidden="true"
-          style={{ transform: `scaleX(${scrollProgress})` }}
+          style={{ transform: "scaleX(0)" }}
         />
       ) : null}
       <div className="container nav-inner">

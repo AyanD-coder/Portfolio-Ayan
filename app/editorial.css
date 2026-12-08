@@ -169,12 +169,12 @@ html[data-theme="light"] #projects .primary-button:hover {
 }
 
 .page-hero-artwork-about {
-  --page-artwork: url("/project-concepts/weather-monitor-concept-light.webp");
-  --page-artwork-position: 38% 50%;
+  --page-artwork: url("/site-visuals/about-hero-light.webp");
+  --page-artwork-position: 50% 50%;
 }
 
 .page-hero-artwork-projects {
-  --page-artwork: url("/project-concepts/rtx5-trading-platform-concept-light.webp");
+  --page-artwork: url("/site-visuals/work-hero-light.webp");
   --page-artwork-position: 50% 50%;
 }
 
@@ -185,12 +185,12 @@ html[data-theme="light"] #projects .primary-button:hover {
 
 :root.dark .page-hero-artwork-about,
 html[data-theme="dark"] .page-hero-artwork-about {
-  --page-artwork: url("/project-concepts/weather-monitor-concept-v2.webp");
+  --page-artwork: url("/site-visuals/about-hero-dark.webp");
 }
 
 :root.dark .page-hero-artwork-projects,
 html[data-theme="dark"] .page-hero-artwork-projects {
-  --page-artwork: url("/project-concepts/rtx5-trading-platform-concept.webp");
+  --page-artwork: url("/site-visuals/work-hero-dark.webp");
 }
 
 :root.dark .page-hero-artwork-contact,
@@ -771,13 +771,12 @@ html[data-theme="dark"] .spline-loading-poster-image {
   padding: 0.38rem 0.52rem;
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 5px;
-  background: rgba(3, 8, 18, 0.68);
-  color: rgba(255, 255, 255, 0.82);
+  background: rgba(3, 8, 18, 0.78);
+  color: rgba(255, 255, 255, 0.88);
   font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
   font-size: 0.58rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  backdrop-filter: blur(10px);
 }
 
 .project-top-row {
@@ -2129,14 +2128,22 @@ body {
   position: sticky;
   overflow: hidden;
   border-bottom-color: transparent;
-  background: color-mix(in srgb, var(--background) 84%, transparent);
-  backdrop-filter: blur(14px) saturate(120%);
+  background: color-mix(in srgb, var(--background) 90%, transparent);
+  backdrop-filter: blur(8px);
+  transform: translateZ(0);
   transition: background-color var(--motion-base) var(--motion-ease-standard), border-color var(--motion-base) var(--motion-ease-standard), box-shadow var(--motion-base) var(--motion-ease-standard);
+}
+
+@media (hover: none), (pointer: coarse), (max-width: 899px) {
+  .navbar {
+    backdrop-filter: none;
+    background: color-mix(in srgb, var(--background) 96%, transparent);
+  }
 }
 
 .navbar.is-scrolled {
   border-bottom-color: color-mix(in srgb, var(--border) 78%, transparent);
-  background: color-mix(in srgb, var(--background) 95%, transparent);
+  background: color-mix(in srgb, var(--background) 96%, transparent);
   box-shadow: 0 8px 24px rgba(69, 46, 39, 0.04);
 }
 
@@ -2148,7 +2155,7 @@ body {
   height: 2px;
   background: var(--primary);
   transform-origin: left center;
-  transition: transform 80ms linear;
+  will-change: transform;
 }
 
 .nav-inner {
@@ -3333,11 +3340,86 @@ html.motion-ready .ai-tools-grid .gentle-section-reveal.is-visible {
 
 /* Mobile ergonomics: preserve the visual system while improving touch and overflow behavior. */
 @media (max-width: 719px) {
+  .section {
+    padding: 2.5rem 0;
+  }
+
+  .section-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .page-hero {
+    padding-top: 2.5rem;
+    padding-bottom: 2.25rem;
+  }
+
+  .project-detail-hero {
+    padding-top: 2.25rem;
+    padding-bottom: 2rem;
+  }
+
+  .breadcrumb {
+    margin-bottom: 1.25rem;
+  }
+
+  .project-detail-layout,
+  .project-detail-story {
+    gap: 2rem;
+  }
+
+  .hero {
+    padding-top: 1.75rem;
+    padding-bottom: 2rem;
+  }
+
+  .hero-canvas-shell {
+    height: 300px;
+    padding-top: 0.75rem;
+  }
+
+  .hero-canvas-stage {
+    inset: 0.75rem 0 -40px;
+  }
+
+  .hero-visual-note {
+    padding: 0.85rem 1rem;
+  }
+
+  .project-card-spotlight {
+    margin-bottom: 1.75rem;
+  }
+
+  .project-card:not(.project-card-spotlight) {
+    padding: 1.5rem 0;
+  }
+
+  .ai-tools-grid {
+    margin-bottom: 1.5rem;
+  }
+
+  .ai-practice-card {
+    padding-bottom: 1.25rem;
+  }
+
+  .footer {
+    padding: 1.5rem 0;
+  }
+
+  .footer-inner {
+    gap: 0.85rem;
+  }
+
+  .footer-links {
+    gap: 0.35rem 0.85rem;
+  }
+
   .mobile-menu-overlay {
     inset: 4.4rem 0 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--background) 92%, transparent);
+    backdrop-filter: none;
   }
 
   .mobile-menu {
@@ -3368,8 +3450,306 @@ html.motion-ready .ai-tools-grid .gentle-section-reveal.is-visible {
 }
 
 @media (max-width: 420px) {
+  .hero-canvas-shell {
+    height: 280px;
+  }
+
   .hero-actions .primary-button,
   .hero-actions .ghost-button {
     flex: 1 1 100%;
   }
+}
+
+/* Work (/projects) and About (/about) page heroes: balanced editorial two-column showcase */
+.page-hero.page-hero-artwork-projects,
+.page-hero.page-hero-artwork-about {
+  padding-top: clamp(3rem, 5vw, 4.75rem);
+  padding-bottom: clamp(2.75rem, 4.5vw, 4.25rem);
+}
+
+.page-hero.page-hero-artwork-projects::after,
+.page-hero.page-hero-artwork-about::after {
+  display: none;
+}
+
+.page-hero.page-hero-artwork-projects > .container,
+.page-hero.page-hero-artwork-about > .container {
+  display: grid;
+  gap: 1rem;
+  align-items: center;
+}
+
+.page-hero.page-hero-artwork-projects .eyebrow,
+.page-hero.page-hero-artwork-about .eyebrow {
+  padding-top: 0;
+}
+
+.page-hero.page-hero-artwork-projects h1,
+.page-hero.page-hero-artwork-about h1 {
+  max-width: 17ch;
+  font-size: clamp(2.35rem, 4.1vw, 3.7rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.page-hero.page-hero-artwork-projects .section-copy,
+.page-hero.page-hero-artwork-about .section-copy {
+  max-width: 54ch;
+}
+
+.page-hero.page-hero-artwork-projects .page-hero-meta,
+.page-hero.page-hero-artwork-about .page-hero-meta {
+  margin-top: 0.35rem;
+}
+
+.page-hero.page-hero-artwork-projects > .container::before,
+:root.dark .page-hero.page-hero-artwork-projects > .container::before,
+html[data-theme="dark"] .page-hero.page-hero-artwork-projects > .container::before,
+.page-hero.page-hero-artwork-about > .container::before,
+:root.dark .page-hero.page-hero-artwork-about > .container::before,
+html[data-theme="dark"] .page-hero.page-hero-artwork-about > .container::before {
+  position: relative;
+  top: auto;
+  left: auto;
+  z-index: 1;
+  display: block;
+  order: 10;
+  width: 100%;
+  max-width: 520px;
+  aspect-ratio: 4 / 3;
+  margin-top: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background-color: var(--surface);
+  background-image: var(--page-artwork);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  box-shadow: var(--shadow);
+  content: "";
+  opacity: 1;
+  filter: none;
+  pointer-events: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* AI Workflow section header on /about: balanced editorial two-column visual */
+.ai-workflow-section .section-header {
+  display: grid;
+  gap: 0.9rem;
+  align-items: center;
+  margin-bottom: clamp(2rem, 3.5vw, 3rem);
+}
+
+.ai-workflow-section .section-header .eyebrow {
+  padding-top: 0;
+}
+
+.ai-workflow-section .section-header h2 {
+  max-width: 17ch;
+  font-size: clamp(2.15rem, 3.8vw, 3.45rem);
+  line-height: 1.03;
+}
+
+.ai-workflow-section .section-header > p:last-child {
+  max-width: 54ch;
+}
+
+.ai-workflow-section .section-header::after,
+html[data-theme="light"] .ai-workflow-section .section-header::after,
+:root.dark .ai-workflow-section .section-header::after,
+html[data-theme="dark"] .ai-workflow-section .section-header::after {
+  position: relative;
+  top: auto;
+  left: auto;
+  z-index: 1;
+  display: block;
+  order: 10;
+  width: 100%;
+  max-width: 500px;
+  aspect-ratio: 4 / 3;
+  margin-top: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background-color: var(--surface);
+  background-image: url("/site-visuals/ai-workflow-editorial.webp");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.28);
+  content: "";
+  opacity: 1;
+  filter: none;
+  pointer-events: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+@media (min-width: 900px) {
+  .page-hero.page-hero-artwork-projects > .container,
+  .page-hero.page-hero-artwork-about > .container {
+    grid-template-columns: minmax(0, 1.08fr) minmax(360px, 0.92fr);
+    column-gap: clamp(2.25rem, 5vw, 4.5rem);
+    row-gap: 1.05rem;
+  }
+
+  .page-hero.page-hero-artwork-projects .eyebrow,
+  .page-hero.page-hero-artwork-about .eyebrow {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: end;
+    padding-top: 0;
+  }
+
+  .page-hero.page-hero-artwork-projects h1,
+  .page-hero.page-hero-artwork-about h1 {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .page-hero.page-hero-artwork-projects .section-copy,
+  .page-hero.page-hero-artwork-about .section-copy {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .page-hero.page-hero-artwork-projects .page-hero-meta,
+  .page-hero.page-hero-artwork-about .page-hero-meta {
+    grid-column: 1;
+    grid-row: 4;
+    align-self: start;
+  }
+
+  .page-hero.page-hero-artwork-projects > .container::before,
+  :root.dark .page-hero.page-hero-artwork-projects > .container::before,
+  html[data-theme="dark"] .page-hero.page-hero-artwork-projects > .container::before,
+  .page-hero.page-hero-artwork-about > .container::before,
+  :root.dark .page-hero.page-hero-artwork-about > .container::before,
+  html[data-theme="dark"] .page-hero.page-hero-artwork-about > .container::before {
+    grid-column: 2;
+    grid-row: 1 / 5;
+    order: 0;
+    max-width: none;
+    margin-top: 0;
+    align-self: center;
+  }
+
+  .ai-workflow-section .section-header {
+    grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+    column-gap: clamp(2.25rem, 5vw, 4.5rem);
+    row-gap: 0.95rem;
+  }
+
+  .ai-workflow-section .section-header .eyebrow {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: end;
+    padding-top: 0;
+  }
+
+  .ai-workflow-section .section-header h2 {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .ai-workflow-section .section-header > p:last-child {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: start;
+  }
+
+  .ai-workflow-section .section-header::after,
+  html[data-theme="light"] .ai-workflow-section .section-header::after,
+  :root.dark .ai-workflow-section .section-header::after,
+  html[data-theme="dark"] .ai-workflow-section .section-header::after {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    order: 0;
+    max-width: none;
+    margin-top: 0;
+    align-self: center;
+  }
+}
+
+@media (max-width: 719px) {
+  .page-hero.page-hero-artwork-projects,
+  .page-hero.page-hero-artwork-about {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+
+  .page-hero.page-hero-artwork-projects h1,
+  .page-hero.page-hero-artwork-about h1 {
+    font-size: clamp(2rem, 8.5vw, 2.75rem);
+  }
+}
+
+@media (prefers-contrast: more), (prefers-contrast: custom), (forced-colors: active) {
+  .page-hero.page-hero-artwork-projects > .container::before,
+  .page-hero.page-hero-artwork-about > .container::before,
+  .ai-workflow-section .section-header::after {
+    display: none;
+  }
+}
+
+/* Distinct alternating section tones on inner pages (/projects and /about) */
+.inner-page #projects,
+html[data-theme="light"] .inner-page #projects {
+  --surface: #1b3648;
+  --surface-raised: #224459;
+  --surface-muted: #142c3d;
+  --text: #f4f8fc;
+  --text-soft: #cad9e4;
+  --text-faint: #9eb7c9;
+  --primary: #f5987f;
+  --primary-bright: #ffb6a0;
+  --secondary: #83d6ce;
+  --border: rgba(205, 230, 245, 0.2);
+  --border-strong: rgba(205, 230, 245, 0.4);
+  background: #142c3d;
+  color: #f4f8fc;
+}
+
+:root.dark .inner-page #projects,
+html[data-theme="dark"] .inner-page #projects {
+  --surface: #1b313c;
+  --surface-raised: #223d4a;
+  --surface-muted: #13252e;
+  --text: #f3f9fb;
+  --text-soft: #c7d9e0;
+  --text-faint: #97b1bc;
+  --primary: #f08a72;
+  --primary-bright: #ffab96;
+  --secondary: #79d2c8;
+  --border: rgba(196, 226, 236, 0.18);
+  --border-strong: rgba(196, 226, 236, 0.36);
+  background: #13252e;
+  color: #f3f9fb;
+}
+
+.inner-page #projects .primary-button {
+  background: var(--primary);
+  color: #1f1719;
+}
+
+.inner-page #projects .primary-button:hover {
+  background: var(--primary-bright);
+  color: #1f1719;
+}
+
+.inner-page #about,
+html[data-theme="light"] .inner-page #about {
+  background: var(--background);
+}
+
+.inner-page #experience-and-education {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-muted);
+}
+
+:root.dark .inner-page #experience-and-education,
+html[data-theme="dark"] .inner-page #experience-and-education {
+  background: #221b1c;
 }
