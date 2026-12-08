@@ -3373,12 +3373,12 @@ html.motion-ready .ai-tools-grid .gentle-section-reveal.is-visible {
   }
 
   .hero-canvas-shell {
-    height: 300px;
-    padding-top: 0.75rem;
+    height: 340px;
+    padding-top: 1rem;
   }
 
   .hero-canvas-stage {
-    inset: 0.75rem 0 -40px;
+    inset: 1rem 0 -65px;
   }
 
   .hero-visual-note {
@@ -3451,7 +3451,7 @@ html.motion-ready .ai-tools-grid .gentle-section-reveal.is-visible {
 
 @media (max-width: 420px) {
   .hero-canvas-shell {
-    height: 280px;
+    height: 320px;
   }
 
   .hero-actions .primary-button,

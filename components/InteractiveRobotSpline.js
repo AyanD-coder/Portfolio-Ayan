@@ -27,59 +27,6 @@ class SplineErrorBoundary extends Component {
   }
 }
 
-function hasHardwareWebGL() {
-  try {
-    const canvas = document.createElement('canvas');
-    const gl =
-      canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: true }) ||
-      canvas.getContext('webgl', { failIfMajorPerformanceCaveat: true });
-
-    if (!gl) return false;
-
-    const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
-    if (debugInfo) {
-      const renderer = String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) || '').toLowerCase();
-      if (/(swiftshader|llvmpipe|software|basic render driver|mesa offscreen)/.test(renderer)) {
-        gl.getExtension('WEBGL_lose_context')?.loseContext();
-        return false;
-      }
-    }
-
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function canRunInteractiveSpline() {
-  if (typeof window === 'undefined') return false;
-
-  const connection =
-    navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const constrainedConnection =
-    Boolean(connection?.saveData) ||
-    ['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
-
-  // Skip heavy WebGL on phones/tablets, including mobile browsers in Desktop Site mode.
-  const isTouchFirstDevice =
-    window.matchMedia('(pointer: coarse)').matches ||
-    window.matchMedia('(hover: none)').matches ||
-    !window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-  const lowMemory =
-    typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 4;
-  const lowCores =
-    typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 2;
-
-  if (reducedMotion || constrainedConnection || isTouchFirstDevice || lowMemory || lowCores) {
-    return false;
-  }
-
-  return hasHardwareWebGL();
-}
-
 function HeroLoadingPoster() {
   return (
     <div className="spline-loading-poster" aria-hidden="true">
@@ -128,7 +75,13 @@ export function InteractiveRobotSpline({ scene, className, style }) {
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container || !canRunInteractiveSpline()) {
+    const connection =
+      navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const constrainedConnection =
+      Boolean(connection?.saveData) || ['slow-2g', '2g'].includes(connection?.effectiveType);
+
+    if (!container || reducedMotion || constrainedConnection) {
       return undefined;
     }
 
@@ -159,18 +112,12 @@ export function InteractiveRobotSpline({ scene, className, style }) {
       setShouldLoad(true);
     };
 
-    const handlePointerActivate = (event) => {
-      if (event.pointerType && event.pointerType !== 'mouse') return;
-      activate();
-    };
-
     const scheduleLoad = () => {
       if (
         hasActivatedRef.current ||
         !pageReady ||
         !pageVisible ||
         !inViewportRef.current ||
-        scrollingRef.current ||
         idleHandle ||
         timerHandle
       ) {
@@ -178,22 +125,9 @@ export function InteractiveRobotSpline({ scene, className, style }) {
       }
 
       if ('requestIdleCallback' in window) {
-        idleHandle = window.requestIdleCallback(
-          () => {
-            idleHandle = undefined;
-            if (inViewportRef.current && document.visibilityState === 'visible' && !scrollingRef.current) {
-              activate();
-            }
-          },
-          { timeout: 3500 },
-        );
+        idleHandle = window.requestIdleCallback(activate, { timeout: 2200 });
       } else {
-        timerHandle = window.setTimeout(() => {
-          timerHandle = undefined;
-          if (inViewportRef.current && document.visibilityState === 'visible' && !scrollingRef.current) {
-            activate();
-          }
-        }, 1800);
+        timerHandle = window.setTimeout(activate, 1000);
       }
     };
 
@@ -224,7 +158,7 @@ export function InteractiveRobotSpline({ scene, className, style }) {
         scrollingRef.current = false;
         syncPlayback();
         scheduleLoad();
-      }, 180);
+      }, 160);
     };
 
     const observer =
@@ -236,7 +170,7 @@ export function InteractiveRobotSpline({ scene, className, style }) {
               else cancelScheduledLoad();
               syncPlayback();
             },
-            { rootMargin: '80px 0px', threshold: 0.05 },
+            { rootMargin: '120px 0px', threshold: 0.01 },
           )
         : null;
 
@@ -251,8 +185,8 @@ export function InteractiveRobotSpline({ scene, className, style }) {
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('scroll', handleScroll, { passive: true });
-    container.addEventListener('pointerenter', handlePointerActivate, { passive: true });
-    container.addEventListener('pointerdown', handlePointerActivate, { passive: true });
+    container.addEventListener('pointerenter', activate, { passive: true });
+    container.addEventListener('pointerdown', activate, { passive: true });
 
     return () => {
       cancelScheduledLoad();
@@ -261,8 +195,8 @@ export function InteractiveRobotSpline({ scene, className, style }) {
       window.removeEventListener('load', handlePageReady);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('scroll', handleScroll);
-      container.removeEventListener('pointerenter', handlePointerActivate);
-      container.removeEventListener('pointerdown', handlePointerActivate);
+      container.removeEventListener('pointerenter', activate);
+      container.removeEventListener('pointerdown', activate);
       splineAppRef.current = null;
     };
   }, []);
