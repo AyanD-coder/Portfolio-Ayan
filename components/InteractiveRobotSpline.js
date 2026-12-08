@@ -49,7 +49,6 @@ export function InteractiveRobotSpline({ scene, className, style }) {
   const splineAppRef = useRef(null);
   const hasActivatedRef = useRef(false);
   const inViewportRef = useRef(false);
-  const scrollingRef = useRef(false);
   const [shouldLoad, setShouldLoad] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
 
@@ -58,9 +57,7 @@ export function InteractiveRobotSpline({ scene, className, style }) {
     if (!app) return;
 
     const shouldPlay =
-      inViewportRef.current &&
-      !scrollingRef.current &&
-      document.visibilityState === 'visible';
+      inViewportRef.current && document.visibilityState === 'visible';
 
     try {
       if (shouldPlay) {
@@ -87,7 +84,8 @@ export function InteractiveRobotSpline({ scene, className, style }) {
 
     let idleHandle;
     let timerHandle;
-    let scrollResumeTimer;
+    let touchFrameId = null;
+    let pendingTouch = null;
     let pageReady = document.readyState === 'complete';
     let pageVisible = document.visibilityState === 'visible';
 
@@ -143,22 +141,39 @@ export function InteractiveRobotSpline({ scene, className, style }) {
       syncPlayback();
     };
 
-    const handleScroll = () => {
-      scrollingRef.current = true;
-      if (splineAppRef.current && !splineAppRef.current.isStopped) {
-        try {
-          splineAppRef.current.stop();
-        } catch {
-          // Ignore runtime errors during scroll pause.
-        }
-      }
+    // Forward touch taps and drags to Spline's LookAt pointermove listener on phones
+    // without blocking native touch scrolling.
+    const flushTouchPointer = () => {
+      touchFrameId = null;
+      const point = pendingTouch;
+      pendingTouch = null;
+      const app = splineAppRef.current;
+      if (!point || !inViewportRef.current || !app || app.isStopped) return;
 
-      if (scrollResumeTimer) window.clearTimeout(scrollResumeTimer);
-      scrollResumeTimer = window.setTimeout(() => {
-        scrollingRef.current = false;
-        syncPlayback();
-        scheduleLoad();
-      }, 160);
+      try {
+        const init = {
+          clientX: point.x,
+          clientY: point.y,
+          pointerType: 'mouse',
+          bubbles: true,
+        };
+        window.dispatchEvent(new PointerEvent('pointermove', init));
+        app.canvas?.dispatchEvent(new PointerEvent('pointermove', { ...init, bubbles: false }));
+      } catch {
+        // Ignore PointerEvent construction issues on legacy browsers.
+      }
+    };
+
+    const handleTouch = (event) => {
+      if (!inViewportRef.current) return;
+      const touch = event.touches?.[0];
+      if (!touch) return;
+
+      activate();
+      pendingTouch = { x: touch.clientX, y: touch.clientY };
+      if (touchFrameId === null) {
+        touchFrameId = window.requestAnimationFrame(flushTouchPointer);
+      }
     };
 
     const observer =
@@ -184,17 +199,19 @@ export function InteractiveRobotSpline({ scene, className, style }) {
     else window.addEventListener('load', handlePageReady, { once: true });
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('touchstart', handleTouch, { passive: true });
+    window.addEventListener('touchmove', handleTouch, { passive: true });
     container.addEventListener('pointerenter', activate, { passive: true });
     container.addEventListener('pointerdown', activate, { passive: true });
 
     return () => {
       cancelScheduledLoad();
-      if (scrollResumeTimer) window.clearTimeout(scrollResumeTimer);
+      if (touchFrameId !== null) window.cancelAnimationFrame(touchFrameId);
       observer?.disconnect();
       window.removeEventListener('load', handlePageReady);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('touchstart', handleTouch);
+      window.removeEventListener('touchmove', handleTouch);
       container.removeEventListener('pointerenter', activate);
       container.removeEventListener('pointerdown', activate);
       splineAppRef.current = null;
