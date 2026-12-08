@@ -3837,3 +3837,12 @@ html[data-theme="dark"] .inner-page #experience-and-education {
     background: rgba(255, 255, 255, 0.04);
   }
 }
+
+/* Fix availability pill contrast and padding inside the dark closing contact band */
+.recruiter-contact .availability-pill {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid rgba(104, 223, 213, 0.28);
+  border-radius: var(--radius-sm);
+  background: rgba(104, 223, 213, 0.1);
+  color: #8cebe3 !important;
+}
