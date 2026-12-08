@@ -3693,49 +3693,58 @@ html[data-theme="dark"] .ai-workflow-section .section-header::after {
   }
 }
 
-/* Distinct alternating section tones on inner pages (/projects and /about) */
+/* Distinct alternating section tones on inner pages (/projects and /about), matching the warm editorial palette */
 .inner-page #projects,
 html[data-theme="light"] .inner-page #projects {
-  --surface: #1b3648;
-  --surface-raised: #224459;
-  --surface-muted: #142c3d;
-  --text: #f4f8fc;
-  --text-soft: #cad9e4;
-  --text-faint: #9eb7c9;
-  --primary: #f5987f;
-  --primary-bright: #ffb6a0;
-  --secondary: #83d6ce;
-  --border: rgba(205, 230, 245, 0.2);
-  --border-strong: rgba(205, 230, 245, 0.4);
-  background: #142c3d;
-  color: #f4f8fc;
+  --surface: #fffdfa;
+  --surface-raised: #f0e5da;
+  --surface-muted: #f0e5da;
+  --text: #282022;
+  --text-soft: #5d5050;
+  --text-faint: #6f5f5c;
+  --primary: #a33d2f;
+  --primary-bright: #8f3025;
+  --secondary: #1f6e6b;
+  --border: #dfd1c7;
+  --border-strong: #bfa99b;
+  background: #f8f3ed;
+  color: #282022;
+}
+
+.inner-page #projects .primary-button,
+html[data-theme="light"] .inner-page #projects .primary-button {
+  background: var(--primary);
+  color: #fffaf6;
+}
+
+.inner-page #projects .primary-button:hover,
+html[data-theme="light"] .inner-page #projects .primary-button:hover {
+  background: var(--primary-bright);
+  color: #fffaf6;
 }
 
 :root.dark .inner-page #projects,
 html[data-theme="dark"] .inner-page #projects {
-  --surface: #1b313c;
-  --surface-raised: #223d4a;
-  --surface-muted: #13252e;
-  --text: #f3f9fb;
-  --text-soft: #c7d9e0;
-  --text-faint: #97b1bc;
+  --surface: #211a1c;
+  --surface-raised: #2a2022;
+  --surface-muted: #2c2223;
+  --text: #fff8f3;
+  --text-soft: #dccbc3;
+  --text-faint: #ad9b94;
   --primary: #f08a72;
   --primary-bright: #ffab96;
   --secondary: #79d2c8;
-  --border: rgba(196, 226, 236, 0.18);
-  --border-strong: rgba(196, 226, 236, 0.36);
-  background: #13252e;
-  color: #f3f9fb;
+  --border: #4a3939;
+  --border-strong: #6c5451;
+  background: #181315;
+  color: #fff8f3;
 }
 
-.inner-page #projects .primary-button {
-  background: var(--primary);
-  color: #1f1719;
-}
-
-.inner-page #projects .primary-button:hover {
-  background: var(--primary-bright);
-  color: #1f1719;
+:root.dark .inner-page #projects .primary-button,
+html[data-theme="dark"] .inner-page #projects .primary-button,
+:root.dark .inner-page #projects .primary-button:hover,
+html[data-theme="dark"] .inner-page #projects .primary-button:hover {
+  color: #372022;
 }
 
 .inner-page #about,
