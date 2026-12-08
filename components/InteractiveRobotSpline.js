@@ -27,6 +27,25 @@ class SplineErrorBoundary extends Component {
   }
 }
 
+function createAccuratePointerMove(point) {
+  const evt = new PointerEvent('pointermove', {
+    clientX: point.clientX,
+    clientY: point.clientY,
+    pointerType: 'mouse',
+    bubbles: true,
+    cancelable: false,
+  });
+
+  // Synthetic PointerEvents in Chromium leave pageX/pageY equal to clientX/clientY
+  // without scroll offsets; Spline's updateRaycaster reads pageX/pageY directly.
+  Object.defineProperties(evt, {
+    pageX: { value: point.pageX, configurable: true },
+    pageY: { value: point.pageY, configurable: true },
+  });
+
+  return evt;
+}
+
 function HeroLoadingPoster() {
   return (
     <div className="spline-loading-poster" aria-hidden="true">
@@ -141,8 +160,18 @@ export function InteractiveRobotSpline({ scene, className, style }) {
       syncPlayback();
     };
 
-    // Forward touch taps and drags to Spline's LookAt pointermove listener on phones
-    // without blocking native touch scrolling.
+    const refreshCanvasRect = () => {
+      const app = splineAppRef.current;
+      if (!app?.canvas || !app?._eventManager?.eventContext) return;
+      try {
+        app._eventManager.eventContext.domRect = app.canvas.getBoundingClientRect();
+      } catch {
+        // Ignore if Spline internals change.
+      }
+    };
+
+    // Forward touch taps and drags with exact scrolled pageX/pageY coordinates so
+    // Spline's LookAt raycaster tracks fingers smoothly like desktop mouse hover.
     const flushTouchPointer = () => {
       touchFrameId = null;
       const point = pendingTouch;
@@ -151,26 +180,43 @@ export function InteractiveRobotSpline({ scene, className, style }) {
       if (!point || !inViewportRef.current || !app || app.isStopped) return;
 
       try {
-        const init = {
-          clientX: point.x,
-          clientY: point.y,
-          pointerType: 'mouse',
-          bubbles: true,
-        };
-        window.dispatchEvent(new PointerEvent('pointermove', init));
-        app.canvas?.dispatchEvent(new PointerEvent('pointermove', { ...init, bubbles: false }));
+        const target = app.canvas || container;
+        target.dispatchEvent(createAccuratePointerMove(point));
+        app.requestRender?.();
       } catch {
-        // Ignore PointerEvent construction issues on legacy browsers.
+        // Ignore PointerEvent issues on unsupported browsers.
       }
     };
 
-    const handleTouch = (event) => {
+    const handleTouchStart = (event) => {
       if (!inViewportRef.current) return;
       const touch = event.touches?.[0];
       if (!touch) return;
 
       activate();
-      pendingTouch = { x: touch.clientX, y: touch.clientY };
+      refreshCanvasRect();
+      pendingTouch = {
+        clientX: touch.clientX,
+        clientY: touch.clientY,
+        pageX: touch.pageX,
+        pageY: touch.pageY,
+      };
+      if (touchFrameId === null) {
+        touchFrameId = window.requestAnimationFrame(flushTouchPointer);
+      }
+    };
+
+    const handleTouchMove = (event) => {
+      if (!inViewportRef.current) return;
+      const touch = event.touches?.[0];
+      if (!touch) return;
+
+      pendingTouch = {
+        clientX: touch.clientX,
+        clientY: touch.clientY,
+        pageX: touch.pageX,
+        pageY: touch.pageY,
+      };
       if (touchFrameId === null) {
         touchFrameId = window.requestAnimationFrame(flushTouchPointer);
       }
@@ -181,8 +227,12 @@ export function InteractiveRobotSpline({ scene, className, style }) {
         ? new IntersectionObserver(
             ([entry]) => {
               inViewportRef.current = entry.isIntersecting;
-              if (inViewportRef.current) scheduleLoad();
-              else cancelScheduledLoad();
+              if (inViewportRef.current) {
+                scheduleLoad();
+                refreshCanvasRect();
+              } else {
+                cancelScheduledLoad();
+              }
               syncPlayback();
             },
             { rootMargin: '120px 0px', threshold: 0.01 },
@@ -199,8 +249,8 @@ export function InteractiveRobotSpline({ scene, className, style }) {
     else window.addEventListener('load', handlePageReady, { once: true });
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
-    window.addEventListener('touchstart', handleTouch, { passive: true });
-    window.addEventListener('touchmove', handleTouch, { passive: true });
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchmove', handleTouchMove, { passive: true });
     container.addEventListener('pointerenter', activate, { passive: true });
     container.addEventListener('pointerdown', activate, { passive: true });
 
@@ -210,8 +260,8 @@ export function InteractiveRobotSpline({ scene, className, style }) {
       observer?.disconnect();
       window.removeEventListener('load', handlePageReady);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('touchstart', handleTouch);
-      window.removeEventListener('touchmove', handleTouch);
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchmove', handleTouchMove);
       container.removeEventListener('pointerenter', activate);
       container.removeEventListener('pointerdown', activate);
       splineAppRef.current = null;
@@ -220,6 +270,13 @@ export function InteractiveRobotSpline({ scene, className, style }) {
 
   const handleSplineLoad = (splineApp) => {
     splineAppRef.current = splineApp;
+    try {
+      if (splineApp?.canvas && splineApp?._eventManager?.eventContext) {
+        splineApp._eventManager.eventContext.domRect = splineApp.canvas.getBoundingClientRect();
+      }
+    } catch {
+      // Ignore if Spline internals change.
+    }
     setSceneReady(true);
     syncPlayback();
   };

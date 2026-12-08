@@ -598,6 +598,7 @@ html[data-theme="dark"] .theme-toggle-thumb {
   max-width: none;
   opacity: 1;
   visibility: visible;
+  touch-action: none;
 }
 
 .spline-container {
