@@ -13,32 +13,12 @@ function applyTheme(theme) {
 }
 
 export function ThemeToggle() {
-  const [theme, setTheme] = useState("light");
+  const [theme, setTheme] = useState("dark");
 
   useEffect(() => {
-    const rootTheme = document.documentElement.dataset.theme || "light";
+    const rootTheme = document.documentElement.dataset.theme || "dark";
     applyTheme(rootTheme);
     setTheme(rootTheme);
-
-    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
-    const handleSystemThemeChange = (event) => {
-      let storedTheme = null;
-
-      try {
-        storedTheme = localStorage.getItem("theme");
-      } catch (error) {
-        storedTheme = null;
-      }
-
-      if (storedTheme !== "light" && storedTheme !== "dark") {
-        const nextTheme = event.matches ? "dark" : "light";
-        applyTheme(nextTheme);
-        setTheme(nextTheme);
-      }
-    };
-
-    systemTheme.addEventListener("change", handleSystemThemeChange);
-    return () => systemTheme.removeEventListener("change", handleSystemThemeChange);
   }, []);
 
   function toggleTheme() {

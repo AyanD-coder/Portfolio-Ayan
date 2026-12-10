@@ -77,7 +77,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  colorScheme: "light dark",
+  colorScheme: "dark light",
   width: "device-width",
   initialScale: 1,
 };
@@ -159,9 +159,9 @@ const siteJsonLd = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en-IN" suppressHydrationWarning>
+    <html lang="en-IN" data-theme="dark" className="dark" suppressHydrationWarning>
       <head>
-        <meta id="theme-color" name="theme-color" content="#f8f3ed" />
+        <meta id="theme-color" name="theme-color" content="#181315" />
         <ThemeInitializer />
       </head>
       <body>

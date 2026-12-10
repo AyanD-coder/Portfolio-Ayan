@@ -132,54 +132,56 @@ export function Navbar() {
   }, []);
 
   return (
-    <header className={`navbar${hasScrolled ? " is-scrolled" : ""}`}>
-      {pathname === "/" ? (
-        <span
-          ref={progressBarRef}
-          className="site-scroll-progress"
-          aria-hidden="true"
-          style={{ transform: "scaleX(0)" }}
-        />
-      ) : null}
-      <div className="container nav-inner">
-        <Link href="/" className="brand" aria-label="Ayan Dutta home">
-          <Image className="brand-logo" src="/icon.png" alt="Ayan Dutta Logo" width={64} height={64} priority />
-          <span>Ayan Dutta</span>
-        </Link>
-        <nav className="nav-links" aria-label="Primary navigation">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={pathname === item.href ? "page" : undefined}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="nav-actions">
-          <ThemeToggle />
-          <Link href="/contact" className="ghost-button">
-            Let&apos;s Talk
+    <>
+      <header className={`navbar${hasScrolled ? " is-scrolled" : ""}`}>
+        {pathname === "/" ? (
+          <span
+            ref={progressBarRef}
+            className="site-scroll-progress"
+            aria-hidden="true"
+            style={{ transform: "scaleX(0)" }}
+          />
+        ) : null}
+        <div className="container nav-inner">
+          <Link href="/" className="brand" aria-label="Ayan Dutta home">
+            <Image className="brand-logo" src="/icon.png" alt="Ayan Dutta Logo" width={64} height={64} priority />
+            <span>Ayan Dutta</span>
           </Link>
-          <button 
-            ref={menuToggleRef}
-            type="button"
-            className="mobile-menu-toggle" 
-            onClick={() => setIsOpen(!isOpen)}
-            aria-label={isOpen ? "Close menu" : "Open menu"}
-            aria-expanded={isOpen}
-            aria-controls="mobile-navigation"
-            suppressHydrationWarning
-          >
-            {isOpen ? (
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-            ) : (
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>
-            )}
-          </button>
+          <nav className="nav-links" aria-label="Primary navigation">
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={pathname === item.href ? "page" : undefined}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="nav-actions">
+            <ThemeToggle />
+            <Link href="/contact" className="ghost-button">
+              Let&apos;s Talk
+            </Link>
+            <button
+              ref={menuToggleRef}
+              type="button"
+              className="mobile-menu-toggle"
+              onClick={() => setIsOpen(!isOpen)}
+              aria-label={isOpen ? "Close menu" : "Open menu"}
+              aria-expanded={isOpen}
+              aria-controls="mobile-navigation"
+              suppressHydrationWarning
+            >
+              {isOpen ? (
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              ) : (
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>
+              )}
+            </button>
+          </div>
         </div>
-      </div>
+      </header>
 
       <div
         className={`mobile-menu-overlay${isOpen ? " is-open" : ""}`}
@@ -203,16 +205,21 @@ export function Navbar() {
                 key={item.href}
                 href={item.href}
                 aria-current={pathname === item.href ? "page" : undefined}
+                onClick={() => setIsOpen(false)}
               >
                 {item.label}
               </Link>
             ))}
-            <Link href="/contact" className="primary-button mobile-contact-link">
+            <Link
+              href="/contact"
+              className="primary-button mobile-contact-link"
+              onClick={() => setIsOpen(false)}
+            >
               Contact Me
             </Link>
           </nav>
         </div>
       </div>
-    </header>
+    </>
   );
 }
